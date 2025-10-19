@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App | Node.JS Express.JS SQLite</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/fanta.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+<body>
+    <section id="auth">
+        <div>
+            <h2 className="sign-up-text">Login</h2>
+            <p>Create an account!</p>
+        </div>
+
+        <p id="error" style="display: none;"></p>
+        <input id="emailInput" placeholder="Email" />
+        <input id="passwordInput" placeholder="********" type="password" />
+        <button id="authBtn" onclick="authenticate()">
+            Submit
+        </button>
+        <hr />
+        <div class="register-content">
+            <p>Don&apos;t have an account?</p>
+            <button onclick="toggleIsRegister()" id="registerBtn">Sign up</button>
+        </div>
+    </section>
+    <header style="display: none;">
+        <h1 class="text-gradient">You need to input your details.</h1>
+    </header>
+    <nav style="display: none;" class="tab-container">
+        <button onclick="changeTab('AADHAR')" class="tab-button  selected-tab">
+            <h4>AADHAR</h4>
+        </button>
+        <button onclick="changeTab('VOTER-ID')" class="tab-button  ">
+            <h4>VOTER-ID</h4>
+        </button>
+        <button onclick="changeTab('PASSPORT')" class="tab-button  ">
+            <h4>PASSPORT</h4>
+        </button>
+        <button onclick="changeTab('PAN')" class="tab-button  ">
+            <h4>PAN</h4>
+        </button>
+        
+        <button onclick ="fetchTodos()" id="generateBtn">Generate</button>
+        <button onclick ="logout()" id="logoutBtn">Logout</button>
+       
+        <hr />
+    </nav>
+    <main style="display: none;">
+      
+
+   </main>
+</body>
+<script>
+    let token = localStorage.getItem('token')
+    
+    let isLoading = false
+    let isAuthenticating = false
+    let isRegistration = false
+    let selectedTab = 'All'
+    let todos = []
+    let tabFlag = 0
+
+    const apiBase = '/'
+
+    // elements
+    const nav = document.querySelector('nav')
+    const header = document.querySelector('header')
+    const main = document.querySelector('main')
+    const navElements = document.querySelectorAll('.tab-button')
+    const authContent = document.getElementById('auth')
+    const textError = document.getElementById('error')
+    const email = document.getElementById('emailInput')
+    const password = document.getElementById('passwordInput')
+    const registerBtn = document.getElementById('registerBtn')
+    const authBtn = document.getElementById('authBtn')
+    const addTodoBtn = document.getElementById('addTodoBtn')
+   
+
+    // PAGE RENDERING LOGIC
+    async function showDashboard() {
+        nav.style.display = 'block'
+        header.style.display = 'flex'
+        main.style.display = 'flex'
+        authContent.style.display = 'none'
+
+        await fetchTodos()
+    }
+
+    function updateHeaderText() {
+        const todosLength = todos.length
+        const newString = "You need to input your details."
+        header.querySelector('h1').innerText = newString
+    }
+
+    function changeTab(tab) {
+        selectedTab = tab
+        if(selectedTab === "AADHAR" ){
+            tabFlag =  0
+        } else if(selectedTab === "VOTER-ID"){
+            tabFlag = 1  
+        } else if(selectedTab === "PASSPORT"){
+            tabFlag = 2  
+        } else if(selectedTab === "PAN"){
+            tabFlag = 3  
+        } 
+        
+        navElements.forEach(val => {
+            if (val.innerText.includes(tab)) {
+                val.classList.add('selected-tab')
+            } else {
+                val.classList.remove('selected-tab')
+            }
+        })
+        renderTodos()
+    }
+
+    function renderTodos() {
+        
+        updateHeaderText()
+
+        let todoList = ``
+
+        //getcCredentials(todos, token, tabFlag)
+        
+        todoList += `
+        <div class="input-container">
+            <input id="todoInputFirstName" placeholder="First Name : JOHN" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+          <div class="input-container">
+            <input id="todoInputLastName" placeholder="Last Name : SHARMA" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+          <div class="input-container">
+            <input id="todoInputPhone" placeholder="Phone No : 9977332211" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+          <div class="input-container">
+            <input id="todoInputEmail" placeholder="Email Id : example@gmail.com" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+        <div class="input-container">
+            <input id="todoInputDob" placeholder="Date Of Birth: YYYY-MM-DD" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+        <div class="input-container">
+            <input id="todoInputId" placeholder="Id Number : ABCDEFGH" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+        <div class="input-container">
+            <input id="todoInputFile" placeholder="File Number (Mandatory : PASSPORT)" />
+            <button>
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+
+        <div class="input-container">
+            <label id="checkboxLabel">
+                <input type="checkbox" name="agree" value="yes" id="todoInputCheckBox" />
+                I agree to the terms and conditions</label>
+                <button onclick="addTodo()">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+        `
+        main.innerHTML = todoList
+    }
+
+
+    
+    // showDashboard()
+
+    // AUTH LOGIC
+
+    async function toggleIsRegister() {
+        isRegistration = !isRegistration
+        
+        registerBtn.innerText = isRegistration ? 'Sign in' : 'Sign up'
+        document.querySelector('#auth > div h2').innerText = isRegistration ? 'Sign Up' : 'Login'
+        document.querySelector('.register-content p').innerText = isRegistration ? 'Already have an account?' : 'Don\'t have an account?'
+        document.querySelector('.register-content button').innerText = isRegistration ? 'Sign in' : 'Sign up'
+    }
+
+    
+    async function authenticate() {
+        // access email and pass values
+        const emailVal = email.value
+        const passVal = password.value
+
+        // guard clauses... if authenticating, return
+        if (
+            isLoading ||
+            isAuthenticating ||
+            !emailVal ||
+            !passVal ||
+            passVal.length < 6 ||
+            !emailVal.includes('@')
+        ) { return }
+
+        // reset error and set isAuthenticating to true
+        error.style.display = 'none'
+        isAuthenticating = true
+        authBtn.innerText = 'Authenticating...'
+
+        try {
+            let data
+            if (isRegistration) {
+                // register an account
+                const response = await fetch(apiBase + 'auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: emailVal, password: passVal })
+                })
+                data = await response.json()
+            } else {
+                // login an account
+                const response = await fetch(apiBase + 'auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: emailVal, password: passVal })
+                })
+                data = await response.json()
+            }
+
+            if (data.token) {
+                token = data.token
+                localStorage.setItem('token', token)
+
+                // authenicating into loading
+                authBtn.innerText = 'Loading...'
+
+                // fetch todos
+                await fetchTodos()
+
+                // show dashboard
+                showDashboard()
+            } else {
+                throw Error('❌ Failed to authenticate...')
+            }
+
+        } catch (err) {
+            console.log(err.message)
+            error.innerText = err.message
+            error.style.display = 'block'
+        } finally {
+            authBtn.innerText = 'Submit'
+            isAuthenticating = false
+            }
+
+
+    }
+
+    function logout() {
+        token =  localStorage.setItem('token', null)
+        if(isRegistration){
+         window.toggleIsRegister()
+        }
+        // wipe states and clear cached token
+        nav.style.display = 'none'
+        header.style.display = 'none'
+        main.style.display = 'none'
+        authContent.style.display = 'block'
+         
+    }
+
+    // CRUD LOGIC
+
+    async function fetchTodos() {
+        isLoading = true
+        try{
+            const response = await fetch(apiBase + 'todos', {
+            method: 'GET', 
+            headers: { 'Authorization': token }
+        })
+        if(response.status === 401){
+            console.log('token invalid or expired. Logging out.')
+            logout()
+            return
+        }
+        const todosData = await response.json()
+        todos = todosData
+
+        isLoading = false
+        renderTodos()
+        getCredentials()
+        } finally {
+            isLoading = false
+        }
+        
+    }
+
+    async function getCredentials(){
+       const final = todos.length
+       const workObj = todos[final-1]
+       const requestBody = {
+                "id_no": `${workObj.verificationId}`, 
+                "name": `${workObj.firstName} ${workObj.lastName}`,
+                "dob": `${workObj.dob}`,
+                "file_no": `${workObj.fileNo}`,
+                "unique_request_id": "test-check-" + Date.now(),
+                "is_advanced": false
+            };
+             try {
+                const response = await fetch(apiBase + 'todos' + '/' + 'digiApi' + '/' + tabFlag, 
+                   { method: 'POST',
+                    headers: {
+                        'Authorization': token,        
+                        'content-type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+             });
+
+                if(!response.ok){
+                    const errorDetails = await response.text()
+                    console.log(errorDetails)
+                }
+
+                const responseData = await response.json();
+                console.log(responseData, "hello")
+                return responseData;
+               } catch (error){
+                console.log(error)
+            }
+          
+        }
+
+    async function deleteTodo(index) {
+        // set task complete status to true
+        await fetch(apiBase + 'todos' + '/' + index, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': token
+            },
+        })
+        fetchTodos()
+    }
+
+    async function addTodo() {
+        // have to access this val later as it's rendered with js
+        const todoInput1 = document.getElementById('todoInputFirstName')
+        const task1 = todoInput1.value
+
+        const todoInput2 = document.getElementById('todoInputLastName')
+        const task2 = todoInput2.value
+
+        const todoInput3 = document.getElementById('todoInputPhone')
+        const task3 = todoInput3.value
+
+        const todoInput4 = document.getElementById('todoInputEmail')
+        const task4 = todoInput4.value
+
+         const todoInput5 = document.getElementById('todoInputDob')
+        const task5 = todoInput5.value
+
+        const todoInput6 = document.getElementById('todoInputId')
+        const task6 = todoInput6.value
+
+         const todoInput7 = document.getElementById('todoInputFile')
+        const task7 = todoInput7.value
+
+       const todoInput8 = document.getElementById('todoInputCheckBox')
+       const task8 = todoInput8.value === "yes" ? 1 : 0
+
+
+        if (!task1 && !task2 && !task3 && !task4 && !task5 && !task6 && !task8) { return }
+
+        await fetch(apiBase + 'todos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            },
+            body: JSON.stringify({ 
+                task1, task2, task3, task4, task5, task6, task7, task8
+            })
+        })
+        fetchTodos()
+    }
+
+    // UTILITY FUNCTIONS
+
+
+    // load page and read local storage for key
+
+    // default to login screen
+
+    // if is authenticated, show todo app
+    if (token) {
+        async function run() {
+            await fetchTodos()
+            if(token){
+               showDashboard()
+            }
+                        
+        }
+        run()
+    }
+</script>
+
+</html>

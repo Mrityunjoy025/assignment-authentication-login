@@ -1,0 +1,56 @@
+### GET/
+GET http://localhost:5000
+
+### Register a user POST /AUTH/REGISTER
+POST  http://localhost:5000/auth/register
+Content-type:application/json 
+
+{
+    "username":"gilgamesh@gmail.com",
+    "password":"123456789"
+}
+
+### Login a user POST/AUTH/REGISTER
+POST http://localhost:5000/auth/login
+Content-type:application/json 
+
+ {
+    "username":"gilgamesh@gmail.com",
+    "password":"123456789"
+}
+
+###Fetch all todos GET / todos (protected)
+GET http://localhost:5000/todos
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzYwODkyMDkyLCJleHAiOjE3NjA5Nzg0OTJ9.sYCk73X7CrZLkKXivv371vLoB_MjxsPI-WkNDfqG0og
+
+
+###Create a new POST / todos (protected)
+POST http://localhost:5000/todos
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzYwODkyMDkyLCJleHAiOjE3NjA5Nzg0OTJ9.sYCk73X7CrZLkKXivv371vLoB_MjxsPI-WkNDfqG0og
+Content-Type: application/json
+
+{
+
+    "task1": "Mrityunjoy",
+    "task2": "Mukhopadhyay",
+    "task3": "919903388910",
+    "task4": "mrityunjoymukherjee1@gmail.com",
+    "task5": "2000-06-25",
+    "task6": "123456789",
+    "task7": "919903388910", 
+    "task8": "1"  
+}
+
+
+###Update a new POST / todos (protected)
+PUT http://localhost:5000/todos/3
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzYwNTU2NTU4LCJleHAiOjE3NjA2NDI5NTh9.B8CsSMJjYc3iYrCfTKQpybhHXovUsl4mbEN0uaAaMhg
+Content-Type: application/json
+
+{
+    "completed": 1
+}
+
+###Delete a new POST / todos (protected)
+DELETE http://localhost:5000/todos/3
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzYwNTU2NTU4LCJleHAiOjE3NjA2NDI5NTh9.B8CsSMJjYc3iYrCfTKQpybhHXovUsl4mbEN0uaAaMhg
